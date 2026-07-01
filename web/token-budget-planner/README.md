@@ -22,7 +22,13 @@ Small static helper for estimating token usage in a single page (no backend).
 - Used tokens
 - Remaining tokens after reserve
 - Usage percentage of work budget
-- Status (`Ready`, `Tight`, `Over budget`, `Validation error`)
+- Status (`Safe`, `Warning`, `Critical`, `Validation error`)
+
+## Input behavior
+
+- Inputs are parsed as numeric values and must be non-negative.
+- `reserve-percent` must be between `0` and `100`.
+- Invalid input (including negative values and non-numeric text) is shown as a validation error.
 
 ## Local run
 

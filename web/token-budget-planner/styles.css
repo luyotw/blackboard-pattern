@@ -6,10 +6,11 @@
   --text: #0f172a;
   --muted: #475569;
   --line: #d0d7e4;
-  --ready: #15803d;
-  --tight: #ca8a04;
-  --over: #b91c1c;
+  --safe: #15803d;
+  --warning: #ca8a04;
+  --critical: #b91c1c;
   --error: #b91c1c;
+  --ready: var(--safe);
   --shadow: rgba(15, 23, 42, 0.08);
 }
 
@@ -122,16 +123,28 @@ body {
   background: var(--ready);
 }
 
+.status-safe {
+  background: var(--safe);
+}
+
+.status-warning {
+  background: var(--warning);
+}
+
+.status-critical {
+  background: var(--critical);
+}
+
 .status-ready {
-  background: var(--ready);
+  background: var(--safe);
 }
 
 .status-tight {
-  background: var(--tight);
+  background: var(--warning);
 }
 
 .status-over {
-  background: var(--over);
+  background: var(--critical);
 }
 
 .status-error {

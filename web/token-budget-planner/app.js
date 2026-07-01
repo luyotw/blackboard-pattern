@@ -5,7 +5,9 @@ const DEFAULT_PLAN_INPUTS = {
   reservePercent: 10,
 };
 
-const TIGHT_THRESHOLD = 70;
+const WARNING_THRESHOLD = 70;
+const CRITICAL_THRESHOLD = 90;
+const TIGHT_THRESHOLD = WARNING_THRESHOLD; // Backward-compatible alias for legacy tests/docs.
 
 function formatNumber(value) {
   return Math.round(value).toLocaleString();
@@ -24,6 +26,9 @@ function parseNumericInput(rawValue) {
   const num = Number(trimmed);
   if (!Number.isFinite(num)) {
     return { value: 0, valid: false, message: "Use a numeric value (for example 1200)." };
+  }
+  if (num < 0) {
+    return { value: 0, valid: false, message: "Negative values are not allowed." };
   }
 
   return { value: num, valid: true, message: "" };
@@ -63,24 +68,24 @@ function calculateTokenPlan(inputs) {
     if (workBudget <= 0) {
       if (reservePercentValue > 100) {
         statusMessage = "Reserve percentage cannot be above 100.";
-      } else if (reservePercentValue < 0) {
-        statusMessage = "Reserve percentage cannot be below 0.";
-      } else if (total < 0) {
-        statusMessage = "Total budget cannot be below 0.";
       } else {
-        statusMessage = "Work budget is zero; no room for prompt/response tokens.";
+        statusMessage = "Work budget is zero; lower reserve or raise total budget.";
       }
     } else if (remaining < 0) {
-      status = "Over budget";
-      statusClass = "status-over";
+      status = "Critical";
+      statusClass = "status-critical";
       statusMessage = "Remaining tokens after reserve are negative. Request exceeds budget.";
-    } else if (usagePercent >= TIGHT_THRESHOLD) {
-      status = "Tight";
-      statusClass = "status-tight";
+    } else if (usagePercent > CRITICAL_THRESHOLD) {
+      status = "Critical";
+      statusClass = "status-critical";
+      statusMessage = `Usage has reached ${formatPercent(usagePercent)} of available work budget.`;
+    } else if (usagePercent >= WARNING_THRESHOLD) {
+      status = "Warning";
+      statusClass = "status-warning";
       statusMessage = `Usage has reached ${formatPercent(usagePercent)} of available work budget.`;
     } else {
-      status = "Ready";
-      statusClass = "status-ready";
+      status = "Safe";
+      statusClass = "status-safe";
       statusMessage = "Budget inputs are valid and within configured limits.";
     }
   }
@@ -180,5 +185,7 @@ if (typeof module !== "undefined" && module.exports) {
     calculateTokenPlan,
     DEFAULT_PLAN_INPUTS,
     TIGHT_THRESHOLD,
+    WARNING_THRESHOLD,
+    CRITICAL_THRESHOLD,
   };
 }

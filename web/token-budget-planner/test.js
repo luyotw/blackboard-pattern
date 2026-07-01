@@ -1,4 +1,4 @@
-const { calculateTokenPlan, TIGHT_THRESHOLD } = require("./app.js");
+const { calculateTokenPlan, WARNING_THRESHOLD, CRITICAL_THRESHOLD } = require("./app.js");
 
 function assertEqual(actual, expected, message) {
   if (actual !== expected) {
@@ -20,7 +20,7 @@ function runSmokeTests() {
     desiredResponseTokens: "8000",
     reservePercent: "10",
   });
-  assertEqual(normal.status, "Ready", "normal plan status");
+  assertEqual(normal.status, "Safe", "normal plan status");
   assertEqual(normal.fieldErrors.totalBudget, "", "normal total field error");
   assertEqual(normal.fieldErrors.reservePercent, "", "normal reserve field error");
   assertApproxEqual(normal.reserve, 10000, 1e-9, "reserve calc");
@@ -33,7 +33,7 @@ function runSmokeTests() {
     desiredResponseTokens: "5000",
     reservePercent: "10",
   });
-  assertEqual(over.status, "Over budget", "over budget status");
+  assertEqual(over.status, "Critical", "over budget status");
   assertApproxEqual(over.remaining, -3000, 1e-9, "over budget remaining");
 
   const invalid = calculateTokenPlan({
@@ -55,15 +55,37 @@ function runSmokeTests() {
   });
   assertEqual(zeroWorkBudget.status, "Validation error", "zero work budget status");
 
-  const tightThreshold = calculateTokenPlan({
+  const warningThreshold = calculateTokenPlan({
     totalBudget: "10000",
     promptTokens: String(3000),
     desiredResponseTokens: String(4000),
     reservePercent: "0",
   });
-  assertEqual(tightThreshold.status, "Tight", "tight status");
-  if (tightThreshold.usagePercent < TIGHT_THRESHOLD) {
-    throw new Error("tight usage percent below threshold");
+  assertEqual(warningThreshold.status, "Warning", "warning status");
+  if (warningThreshold.usagePercent < WARNING_THRESHOLD || warningThreshold.usagePercent > CRITICAL_THRESHOLD) {
+    throw new Error("warning status should map to 70-90% usage");
+  }
+
+  const criticalThreshold = calculateTokenPlan({
+    totalBudget: "10000",
+    promptTokens: String(9000),
+    desiredResponseTokens: "1000",
+    reservePercent: "0",
+  });
+  assertEqual(criticalThreshold.status, "Critical", "critical status");
+  if (criticalThreshold.usagePercent <= CRITICAL_THRESHOLD) {
+    throw new Error("critical status should map to >90% usage");
+  }
+
+  const negativeInput = calculateTokenPlan({
+    totalBudget: "-1",
+    promptTokens: "100",
+    desiredResponseTokens: "100",
+    reservePercent: "10",
+  });
+  assertEqual(negativeInput.status, "Validation error", "negative status");
+  if (negativeInput.fieldErrors.totalBudget.length === 0) {
+    throw new Error("expected validation message for negative budget");
   }
 
   console.log("PASS: token budget planner smoke tests");
