@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CSS Clamp Calculator</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="clamp-tool">
+      <header>
+        <h1>CSS Clamp Calculator</h1>
+        <p>Compute fluid typography clamp values from min/max font and viewport sizes.</p>
+      </header>
+
+      <form class="input-grid" id="clamp-form" novalidate>
+        <label>
+          Min font size
+          <input
+            type="number"
+            id="minFontSize"
+            inputmode="decimal"
+            step="any"
+            min="0"
+            required
+            autocomplete="off"
+          />
+          <span class="unit">px</span>
+        </label>
+
+        <label>
+          Max font size
+          <input
+            type="number"
+            id="maxFontSize"
+            inputmode="decimal"
+            step="any"
+            min="0"
+            required
+            autocomplete="off"
+          />
+          <span class="unit">px</span>
+        </label>
+
+        <label>
+          Min viewport width
+          <input
+            type="number"
+            id="minViewport"
+            inputmode="decimal"
+            step="any"
+            min="0"
+            required
+            autocomplete="off"
+          />
+          <span class="unit">px</span>
+        </label>
+
+        <label>
+          Max viewport width
+          <input
+            type="number"
+            id="maxViewport"
+            inputmode="decimal"
+            step="any"
+            min="0"
+            required
+            autocomplete="off"
+          />
+          <span class="unit">px</span>
+        </label>
+      </form>
+
+      <div class="status-bar" id="statusBar" role="status" aria-live="polite">
+        Ready
+      </div>
+
+      <section class="alert hidden" id="errors" role="alert" aria-live="assertive"></section>
+
+      <section class="output">
+        <div class="output-row">
+          <h2>Clamp expression</h2>
+          <button id="copyBtn" type="button">Copy output</button>
+        </div>
+        <pre id="clampOutput" aria-live="polite">clamp(...)</pre>
+
+        <dl class="metrics">
+          <div>
+            <dt>Slope (vw)</dt>
+            <dd id="slopeValue">0</dd>
+          </div>
+          <div>
+            <dt>Intercept (px)</dt>
+            <dd id="interceptValue">0</dd>
+          </div>
+          <div>
+            <dt>Formula status</dt>
+            <dd id="formulaStatus">Pending input</dd>
+          </div>
+        </dl>
+
+        <pre id="formulaDetails" class="formula">
+Formula:
+    slope = (maxSize - minSize) / (maxViewport - minViewport) * 100
+    intercept = minSize - (slope / 100) * minViewport
+        </pre>
+      </section>
+
+      <footer class="controls">
+        <button id="resetBtn" type="button">Reset defaults</button>
+        <span id="copyStatus" aria-live="polite" role="status"></span>
+      </footer>
+    </main>
+
+    <script src="./app.js"></script>
+    <script>
+      window.initCssClampCalculator && window.initCssClampCalculator();
+    </script>
+  </body>
+</html>
