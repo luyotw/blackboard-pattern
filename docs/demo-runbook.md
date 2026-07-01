@@ -62,6 +62,15 @@ python3 scripts/validate_blackboard_issue.py \
   --issue <issue-number>
 ```
 
+For delivery-ready issues, add `--require-pr` after the issue body has a real PR URL in `Related PR`:
+
+```bash
+python3 scripts/validate_blackboard_issue.py \
+  --repo "$BLACKBOARD_REPO" \
+  --issue <issue-number> \
+  --require-pr
+```
+
 Expected output:
 
 ```text
