@@ -69,6 +69,15 @@ python3 scripts/validate_blackboard_issue.py \
   --issue <issue-number>
 ```
 
+For delivery-ready issues, require a real PR link as implementation evidence:
+
+```bash
+python3 scripts/validate_blackboard_issue.py \
+  --repo luyotw/blackboard-pattern \
+  --issue <issue-number> \
+  --require-pr
+```
+
 Expected result:
 
 ```text

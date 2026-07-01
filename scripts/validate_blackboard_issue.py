@@ -51,6 +51,11 @@ def main() -> int:
         action="store_true",
         help="Only validate the issue body schema; do not require all stage comments or QA PASS",
     )
+    parser.add_argument(
+        "--require-pr",
+        action="store_true",
+        help="Require Related PR to contain a GitHub pull request URL",
+    )
     args = parser.parse_args()
 
     try:
@@ -60,6 +65,9 @@ def main() -> int:
         return 2
 
     errors = validate_body(body)
+
+    if args.require_pr:
+        errors.extend(validate_related_pr(body))
 
     if not args.allow_in_progress:
         errors.extend(validate_stage_comments(comments))
@@ -73,6 +81,8 @@ def main() -> int:
 
     print("Blackboard validation PASSED")
     print(f"- Body sections checked: {len(REQUIRED_SECTIONS)}")
+    if args.require_pr:
+        print("- Related PR checked: GitHub pull request URL")
     if args.allow_in_progress:
         print("- Stage comments skipped: allow-in-progress")
     else:
@@ -147,6 +157,20 @@ def validate_body(body: str) -> list[str]:
     return errors
 
 
+def validate_related_pr(body: str) -> list[str]:
+    value = find_control_field_value(body, "Related PR")
+    if value is None:
+        return ["missing Blackboard Control field: Related PR"]
+
+    if value.upper() == "TBD":
+        return ["Related PR is required but is still TBD"]
+
+    if not re.match(r"https://github\.com/[^/\s]+/[^/\s]+/pull/\d+(?:\s*)$", value):
+        return ["Related PR must be a GitHub pull request URL"]
+
+    return []
+
+
 def validate_stage_comments(comments: list[str]) -> list[str]:
     errors: list[str] = []
     found = find_stage_comments(comments)
@@ -193,6 +217,13 @@ def has_heading(body: str, heading: str) -> bool:
 
 def has_control_field(body: str, field: str) -> bool:
     return re.search(rf"^-\s+{re.escape(field)}:\s+\S", body, flags=re.MULTILINE) is not None
+
+
+def find_control_field_value(body: str, field: str) -> str | None:
+    match = re.search(rf"^-\s+{re.escape(field)}:\s+(.+?)\s*$", body, flags=re.MULTILINE)
+    if not match:
+        return None
+    return match.group(1).strip()
 
 
 def find_stage_comments(comments: list[str]) -> dict[str, list[str]]:
