@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JSON Formatter Mini</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <p class="eyebrow">blackboard demo utility</p>
+        <h1>JSON Formatter Mini</h1>
+        <p>Format, minify, clear, and copy JSON quickly in-browser.</p>
+      </header>
+
+      <section class="panel">
+        <label for="json-input" class="textarea-label">Input JSON</label>
+        <textarea
+          id="json-input"
+          class="json-area"
+          spellcheck="false"
+          placeholder='Paste JSON text, for example: {"name":"demo","items":[1,2,3]}'
+        ></textarea>
+
+        <div class="actions">
+          <button id="format-btn" type="button">Format</button>
+          <button id="minify-btn" type="button">Minify</button>
+          <button id="clear-btn" type="button">Clear</button>
+          <button id="copy-btn" type="button">Copy output</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <label for="json-output" class="textarea-label">Output</label>
+        <textarea
+          id="json-output"
+          class="json-area"
+          readonly
+          aria-label="JSON output"
+          aria-live="polite"
+        ></textarea>
+
+        <div class="status-wrap" aria-live="polite">
+          <strong id="status-label" class="status status-ready">Ready</strong>
+          <p id="status-message">Paste JSON and choose Format or Minify.</p>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
