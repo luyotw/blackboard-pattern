@@ -1,0 +1,153 @@
+:root {
+  color-scheme: light dark;
+  font-family: Inter, "Noto Sans", Arial, sans-serif;
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --muted: #475569;
+  --line: #d0d7e4;
+  --safe: #15803d;
+  --error: #b91c1c;
+  --ready: #2563eb;
+  --shadow: rgba(15, 23, 42, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  padding: 1.25rem;
+}
+
+.page {
+  width: min(1020px, 100%);
+  margin: 0 auto;
+  display: grid;
+  gap: 1rem;
+}
+
+.hero h1 {
+  margin: 0.1rem 0 0.4rem;
+  font-size: clamp(1.35rem, 2vw, 1.7rem);
+}
+
+.hero p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.eyebrow {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1rem;
+  box-shadow: 0 6px 20px var(--shadow);
+}
+
+.textarea-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.json-area {
+  width: 100%;
+  min-height: 160px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.75rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--text);
+  background: #fff;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.actions button {
+  background: var(--text);
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 0.55rem 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#copy-btn {
+  background: #0f766e;
+}
+
+.status-wrap {
+  margin-top: 0.7rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.status {
+  width: fit-content;
+  color: #fff;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-weight: 700;
+  background: var(--ready);
+}
+
+.status-ready {
+  background: var(--ready);
+}
+
+.status-formatted {
+  background: var(--safe);
+}
+
+.status-minified {
+  background: #1d4ed8;
+}
+
+.status-cleared {
+  background: #334155;
+}
+
+.status-copied {
+  background: #0f766e;
+}
+
+.status-error {
+  background: var(--error);
+}
+
+.status-wrap p {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (max-width: 780px) {
+  body {
+    padding: 0.75rem;
+  }
+
+  .json-area {
+    min-height: 180px;
+  }
+}
