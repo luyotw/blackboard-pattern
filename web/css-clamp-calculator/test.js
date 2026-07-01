@@ -63,6 +63,42 @@ function testValidation() {
   });
   assert.strictEqual(notNumbers.valid, false);
   assert.ok(notNumbers.errors.includes('Minimum font size must be a valid number.'));
+
+  const blankInput = validateInputs({
+    minFontSize: '',
+    maxFontSize: 28,
+    minViewport: 320,
+    maxViewport: 1200
+  });
+  assert.strictEqual(blankInput.valid, false);
+  assert.ok(blankInput.errors.includes('Minimum font size cannot be empty.'));
+
+  const blankWhitespaceInput = validateInputs({
+    minFontSize: '  ',
+    maxFontSize: 28,
+    minViewport: 320,
+    maxViewport: 1200
+  });
+  assert.strictEqual(blankWhitespaceInput.valid, false);
+  assert.ok(blankWhitespaceInput.errors.includes('Minimum font size cannot be empty.'));
+
+  const zeroMinViewport = validateInputs({
+    minFontSize: 16,
+    maxFontSize: 28,
+    minViewport: 0,
+    maxViewport: 1200
+  });
+  assert.strictEqual(zeroMinViewport.valid, false);
+  assert.ok(zeroMinViewport.errors.includes('Minimum viewport width must be greater than 0.'));
+
+  const zeroMaxViewport = validateInputs({
+    minFontSize: 16,
+    maxFontSize: 28,
+    minViewport: 320,
+    maxViewport: 0
+  });
+  assert.strictEqual(zeroMaxViewport.valid, false);
+  assert.ok(zeroMaxViewport.errors.includes('Maximum viewport width must be greater than 0.'));
 }
 
 async function testResetDefaults() {

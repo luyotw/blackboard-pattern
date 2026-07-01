@@ -9,6 +9,12 @@
   };
   const PRECISION = 4;
   const MIN_ALLOWED = 0;
+  const INPUT_FIELDS = [
+    { key: 'minFontSize', label: 'Minimum font size' },
+    { key: 'maxFontSize', label: 'Maximum font size' },
+    { key: 'minViewport', label: 'Minimum viewport width', greaterThanZero: true },
+    { key: 'maxViewport', label: 'Maximum viewport width', greaterThanZero: true }
+  ];
 
   function round4(value) {
     if (!Number.isFinite(value)) return '';
@@ -16,12 +22,20 @@
     return normalized.toFixed(PRECISION).replace(/\.?0+$/u, '');
   }
 
+  function parseSingleInput(value) {
+    const normalized = String(value ?? '').trim();
+    if (normalized === '') {
+      return Number.NaN;
+    }
+    return Number(normalized);
+  }
+
   function parseInputMap(raw) {
     return {
-      minFontSize: Number(raw.minFontSize),
-      maxFontSize: Number(raw.maxFontSize),
-      minViewport: Number(raw.minViewport),
-      maxViewport: Number(raw.maxViewport)
+      minFontSize: parseSingleInput(raw.minFontSize),
+      maxFontSize: parseSingleInput(raw.maxFontSize),
+      minViewport: parseSingleInput(raw.minViewport),
+      maxViewport: parseSingleInput(raw.maxViewport)
     };
   }
 
@@ -29,14 +43,22 @@
     const errors = [];
     const parsed = parseInputMap(values);
 
-    [
-      ['Minimum font size', parsed.minFontSize],
-      ['Maximum font size', parsed.maxFontSize],
-      ['Minimum viewport width', parsed.minViewport],
-      ['Maximum viewport width', parsed.maxViewport]
-    ].forEach(([label, value]) => {
+    INPUT_FIELDS.forEach((field) => {
+      const value = parsed[field.key];
+      const label = field.label;
+      const rawValue = String(values[field.key] ?? '').trim();
+
       if (!Number.isFinite(value)) {
+        if (String(rawValue ?? '').trim() === '') {
+          errors.push(`${label} cannot be empty.`);
+          return;
+        }
         errors.push(`${label} must be a valid number.`);
+        return;
+      }
+
+      if (field.greaterThanZero && value <= MIN_ALLOWED) {
+        errors.push(`${label} must be greater than 0.`);
         return;
       }
       if (value < MIN_ALLOWED) {
