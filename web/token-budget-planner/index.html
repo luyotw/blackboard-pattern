@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Token Budget Planner</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <p class="eyebrow">blackboard demo utility</p>
+        <h1>Token Budget Planner</h1>
+        <p>Estimate remaining budget before sending model requests.</p>
+      </header>
+
+      <section class="panel">
+        <form id="planner-form" class="grid-form" autocomplete="off" novalidate>
+          <label for="total-budget">
+            Total token budget
+            <input id="total-budget" name="total-budget" type="number" min="0" inputmode="decimal" value="100000" />
+            <span id="total-budget-error" class="error" aria-live="polite"></span>
+          </label>
+
+          <label for="prompt-tokens">
+            Prompt/context tokens
+            <input id="prompt-tokens" name="prompt-tokens" type="number" min="0" inputmode="decimal" value="25000" />
+            <span id="prompt-tokens-error" class="error" aria-live="polite"></span>
+          </label>
+
+          <label for="response-tokens">
+            Desired response tokens
+            <input id="response-tokens" name="response-tokens" type="number" min="0" inputmode="decimal" value="8000" />
+            <span id="response-tokens-error" class="error" aria-live="polite"></span>
+          </label>
+
+          <label for="reserve-percent">
+            Reserve percentage
+            <input id="reserve-percent" name="reserve-percent" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="10" />
+            <span id="reserve-percent-error" class="error" aria-live="polite"></span>
+          </label>
+
+          <div class="actions">
+            <button id="reset-btn" type="button">Reset defaults</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Planner output</h2>
+        <div class="status-wrap">
+          <span>Status</span>
+          <strong id="status" class="status status-safe">Safe</strong>
+          <p id="status-message">Budget inputs are valid and within configured limits.</p>
+        </div>
+
+        <div class="stats">
+          <p><span>Reserve tokens:</span> <b id="reserve-tokens">0</b></p>
+          <p><span>Used tokens:</span> <b id="used-tokens">0</b></p>
+          <p><span>Remaining after reserve:</span> <b id="remaining-tokens">0</b></p>
+          <p><span>Work-budget usage:</span> <b id="usage-percent">0%</b></p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Formula evidence</h2>
+        <ul id="formula-list" class="formula-list" aria-live="polite">
+          <li>
+            Reserve = Total budget × (Reserve % / 100)
+          </li>
+          <li>
+            Used = Prompt/context + Desired response
+          </li>
+          <li>
+            Remaining = Total budget - Reserve - Used
+          </li>
+          <li>
+            Usage % = Used / (Total budget - Reserve) × 100
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
